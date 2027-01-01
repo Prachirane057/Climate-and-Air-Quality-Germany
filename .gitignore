@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.local
+
+# Raw API data & logs (reproducible via pipeline)
+data/raw/
+*.log
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Prefect local state
+.prefect/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
