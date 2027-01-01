@@ -62,29 +62,32 @@ with c1:
             "Hottest Day Recorded",
             f"{kpis['hottest']['temp_max_c']:.1f} °C",
             f"{kpis['hottest']['city_name']} · {kpis['hottest']['date_key']}",
+            accent="coral",
         )
     else:
-        render_kpi("Hottest Day Recorded", "—", "No data")
+        render_kpi("Hottest Day Recorded", "—", "No data", accent="coral")
 with c2:
-    render_kpi("Heatwaves Detected", f"{kpis['heatwave_count']:,}", "≥ 3 consecutive days with max ≥ 30 °C")
+    render_kpi("Heatwaves Detected", f"{kpis['heatwave_count']:,}", "≥ 3 consecutive days with max ≥ 30 °C", accent="amber")
 with c3:
     if kpis["cleanest"]:
         render_kpi(
             "Cleanest City (PM2.5)",
             kpis["cleanest"]["city_name"],
             f"{kpis['cleanest']['avg_pm25']:.2f} µg/m³ daily mean",
+            accent="emerald",
         )
     else:
-        render_kpi("Cleanest City (PM2.5)", "—", "No AQ data")
+        render_kpi("Cleanest City (PM2.5)", "—", "No AQ data", accent="emerald")
 with c4:
     if kpis["most_polluted"]:
         render_kpi(
             "Highest PM2.5 City",
             kpis["most_polluted"]["city_name"],
             f"{kpis['most_polluted']['avg_pm25']:.2f} µg/m³ daily mean",
+            accent="indigo",
         )
     else:
-        render_kpi("Highest PM2.5 City", "—", "No AQ data")
+        render_kpi("Highest PM2.5 City", "—", "No AQ data", accent="indigo")
 
 st.markdown("")
 
@@ -125,11 +128,16 @@ with left:
         )
         fig_map.update_geos(
             center=dict(lat=51.1, lon=10.4),
-            projection_scale=11,
+            projection_scale=11.5,
+            bgcolor="rgba(0,0,0,0)",
             showland=True,
-            landcolor="#E2E8F0",
+            landcolor="#111D33",
+            showocean=True,
+            oceancolor="#070E1C",
+            showlakes=True,
+            lakecolor="#070E1C",
             showcountries=True,
-            countrycolor="#64748B",
+            countrycolor="#334155",
             showcoastlines=True,
             coastlinecolor="#475569",
         )

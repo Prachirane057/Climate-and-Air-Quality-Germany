@@ -83,7 +83,7 @@ if len(plot_df) >= 2:
             y=slope * xs + intercept,
             mode="lines",
             name=f"OLS fit (r = {r_val:+.3f}, slope = {slope:+.3f})",
-            line=dict(color="#0F172A", width=3, dash="dash"),
+            line=dict(color="#2DD4BF", width=3, dash="dash"),
         )
     )
     apply_plotly_theme(fig_sc, height=450, title=f"{y_var.upper()} vs {x_var.replace('_', ' ').title()} with OLS Fit")

@@ -49,16 +49,16 @@ if not city_annual.empty:
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        render_kpi(f"{focus_city} Baseline", f"{baseline:.2f} °C", "2015–2025 annual mean")
+        render_kpi(f"{focus_city} Baseline", f"{baseline:.2f} °C", "2015–2025 annual mean", accent="teal")
     with c2:
         val = f"{float(row_trend['deg_per_decade'].iloc[0]):+.2f} °C/dec" if not row_trend.empty else "—"
-        render_kpi("Observed Trend", val, "SQL REGR_SLOPE × 10")
+        render_kpi("Observed Trend", val, "SQL REGR_SLOPE × 10", accent="coral")
     with c3:
         r2 = f"{float(row_trend['r_squared'].iloc[0]):.2f}" if not row_trend.empty else "—"
-        render_kpi("Trend Fit (R²)", r2, "Linear fit over 11 years")
+        render_kpi("Trend Fit (R²)", r2, "Linear fit over 11 years", accent="indigo")
     with c4:
         diff = f"{float(row_half['diff_c'].iloc[0]):+.2f} °C" if not row_half.empty else "—"
-        render_kpi("2020–25 vs 2015–19", diff, "Decade-half difference")
+        render_kpi("2020–25 vs 2015–19", diff, "Decade-half difference", accent="amber")
 
     st.subheader(f"Warming Stripes — {focus_city}")
     z = [city_annual["anomaly_c"].tolist()]
@@ -79,11 +79,13 @@ if not city_annual.empty:
         )
     )
     fig_stripes.update_layout(
-        title=dict(text=f"<b>Warming Stripes — {focus_city} (2015–2025 Anomalies)</b>", x=0.01, font=dict(size=15, color="#0F172A")),
+        title=dict(text=f"<b>Warming Stripes — {focus_city} (2015–2025 Anomalies)</b>", x=0.01, font=dict(size=15.5, color="#F8FAFC")),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         yaxis=dict(visible=False),
-        xaxis=dict(dtick=1, title=""),
+        xaxis=dict(dtick=1, title="", color="#CBD5E1"),
         height=240,
-        margin=dict(l=16, r=16, t=42, b=32),
+        margin=dict(l=16, r=16, t=44, b=32),
     )
     st.plotly_chart(fig_stripes, width="stretch")
 
@@ -97,7 +99,7 @@ if not city_annual.empty:
         color_continuous_midpoint=0,
         labels={"year": "Year", "anomaly_c": "Anomaly (°C vs city mean)"},
     )
-    fig_anom.add_hline(y=0, line_dash="solid", line_color="#475569")
+    fig_anom.add_hline(y=0, line_dash="solid", line_color="#94A3B8")
     fig_anom.update_xaxes(dtick=1)
     apply_plotly_theme(fig_anom, height=330, title=f"Annual Mean Temperature Anomaly — {focus_city}")
     st.plotly_chart(fig_anom, width="stretch")

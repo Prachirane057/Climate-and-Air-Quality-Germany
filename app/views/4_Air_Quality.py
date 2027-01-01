@@ -47,13 +47,13 @@ c1, c2, c3 = st.columns(3)
 with c1:
     valid_vals = aq_df[pollutant].dropna() if not aq_df.empty else []
     avg_val = f"{valid_vals.mean():.2f} µg/m³" if len(valid_vals) > 0 else "—"
-    render_kpi(f"Mean {meta['label'].split(' ')[0]}", avg_val, "Selected cities & years")
+    render_kpi(f"Mean {meta['label'].split(' ')[0]}", avg_val, "Selected cities & years", accent="teal")
 with c2:
     above_cnt = int((aq_df[pollutant] > meta["guideline"]).sum()) if not aq_df.empty else 0
-    render_kpi("Days Above Guideline", f"{above_cnt:,}", meta["guideline_label"])
+    render_kpi("Days Above Guideline", f"{above_cnt:,}", meta["guideline_label"], accent="coral")
 with c3:
     peak_val = f"{valid_vals.max():.2f} µg/m³" if len(valid_vals) > 0 else "—"
-    render_kpi("Peak Daily Value", peak_val, "Highest valid reading")
+    render_kpi("Peak Daily Value", peak_val, "Highest valid reading", accent="amber")
 
 st.subheader(f"Daily {meta['label']} Time Series")
 if not aq_df.empty:

@@ -35,21 +35,21 @@ city_hw = hw_df[(hw_df["city_name"] == focus_city) & (hw_df["year"] == cal_year)
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    render_kpi("Heatwaves (Selection)", f"{len(hw_df):,}", f"{year_range[0]}–{year_range[1]} · ≥{min_days} days")
+    render_kpi("Heatwaves (Selection)", f"{len(hw_df):,}", f"{year_range[0]}–{year_range[1]} · ≥{min_days} days", accent="amber")
 with c2:
     if not hw_df.empty:
         longest = hw_df.sort_values(["length_days", "peak_temp_c"], ascending=False).iloc[0]
-        render_kpi("Longest Heatwave", f"{int(longest['length_days'])} days", f"{longest['city_name']} ({longest['start_date']})")
+        render_kpi("Longest Heatwave", f"{int(longest['length_days'])} days", f"{longest['city_name']} ({longest['start_date']})", accent="coral")
     else:
-        render_kpi("Longest Heatwave", "—", "No heatwaves")
+        render_kpi("Longest Heatwave", "—", "No heatwaves", accent="coral")
 with c3:
     if not hw_df.empty:
         peak = hw_df.sort_values("peak_temp_c", ascending=False).iloc[0]
-        render_kpi("Highest Heatwave Peak", f"{float(peak['peak_temp_c']):.1f} °C", f"{peak['city_name']} · {peak['year']}")
+        render_kpi("Highest Heatwave Peak", f"{float(peak['peak_temp_c']):.1f} °C", f"{peak['city_name']} · {peak['year']}", accent="coral")
     else:
-        render_kpi("Highest Heatwave Peak", "—", "No heatwaves")
+        render_kpi("Highest Heatwave Peak", "—", "No heatwaves", accent="coral")
 with c4:
-    render_kpi(f"{focus_city} ({cal_year})", f"{len(city_hw)}", "heatwaves in calendar year")
+    render_kpi(f"{focus_city} ({cal_year})", f"{len(city_hw)}", "heatwaves in calendar year", accent="indigo")
 
 st.subheader(f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})")
 if not daily_df.empty:

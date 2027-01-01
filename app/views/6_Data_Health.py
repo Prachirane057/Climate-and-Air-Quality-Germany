@@ -26,13 +26,13 @@ avg_comp = float(comp_df["completeness_pct"].mean()) if not comp_df.empty else 0
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    render_kpi("ETL Runs Logged", f"{len(run_df):,}", "From etl_run_log")
+    render_kpi("ETL Runs Logged", f"{len(run_df):,}", "From etl_run_log", accent="indigo")
 with c2:
-    render_kpi("Latest DQ Pass Rate", f"{passed_cnt}/{total_cnt}", "Rules passing")
+    render_kpi("Latest DQ Pass Rate", f"{passed_cnt}/{total_cnt}", "Rules passing", accent="emerald")
 with c3:
-    render_kpi("ERROR Failures", f"{err_failed}", "0 required for mart refresh")
+    render_kpi("ERROR Failures", f"{err_failed}", "0 required for mart refresh", accent="teal")
 with c4:
-    render_kpi("Avg AQ Completeness", f"{avg_comp:.1f}%", "Hours present per city/month")
+    render_kpi("Avg AQ Completeness", f"{avg_comp:.1f}%", "Hours present per city/month", accent="amber")
 
 st.subheader("Air Quality Monthly Completeness Heatmap (%)")
 if not comp_df.empty:
