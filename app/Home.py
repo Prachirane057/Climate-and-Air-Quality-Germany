@@ -185,6 +185,13 @@ st.dataframe(
     use_container_width=True,
     hide_index=True,
 )
+if not hottest_df.empty:
+    st.download_button(
+        "Download Top 20 Hottest Days (CSV)",
+        data=hottest_df.to_csv(index=False).encode("utf-8"),
+        file_name=f"top20_hottest_days_{start_yr}_{end_yr}.csv",
+        mime="text/csv",
+    )
 
 counts = kpis.get("counts", {})
 if counts:
