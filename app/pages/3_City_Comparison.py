@@ -139,5 +139,12 @@ if not monthly_df.empty:
 
 st.subheader("Full City Metrics & Z-Scores Table")
 st.dataframe(metrics_df, use_container_width=True, hide_index=True)
+if not metrics_df.empty:
+    st.download_button(
+        "Download City Metrics (CSV)",
+        data=metrics_df.to_csv(index=False).encode("utf-8"),
+        file_name=f"city_comparison_{year_range[0]}_{year_range[1]}.csv",
+        mime="text/csv",
+    )
 
 render_footer()
