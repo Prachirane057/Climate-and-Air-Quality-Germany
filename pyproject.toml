@@ -1,0 +1,10 @@
+[project]
+name = "climate-air-quality-germany"
+version = "1.0.0"
+description = "Climate and Air Quality Germany (2015-2025) capstone pipeline and Streamlit app"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
