@@ -6,14 +6,12 @@ import plotly.express as px
 import streamlit as st
 
 from app.db import get_air_daily_series, get_cities, get_pm25_exceedances, get_year_bounds
-from app.style import apply_plotly_theme, inject_css, render_footer, render_hero, render_kpi
-
-st.set_page_config(page_title="Air Quality", page_icon="🌫️", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero, render_kpi
 
 render_hero(
     "Air Quality & Guideline Exceedances",
     "Daily pollutant time series derived strictly in SQL from hourly Open-Meteo data (minimum 18/24 hours required for daily means).",
+    eyebrow="ATMOSPHERIC MONITORING · WHO 24H THRESHOLDS",
 )
 
 POLLUTANT_META = {
@@ -73,8 +71,8 @@ if not aq_df.empty:
         annotation_text=meta["guideline_label"],
         annotation_position="top left",
     )
-    apply_plotly_theme(fig_ts, height=430)
-    st.plotly_chart(fig_ts, use_container_width=True)
+    apply_plotly_theme(fig_ts, height=440, title=f"Daily {meta['label']} Time Series vs Guideline")
+    st.plotly_chart(fig_ts, width="stretch")
 else:
     st.info("No air quality data available for the selected filters.")
 
@@ -88,9 +86,9 @@ if not exc_df.empty:
         barmode="group",
         labels={"city_name": "City", "exceedance_days": "Days > 15 µg/m³", "year": "Year"},
     )
-    apply_plotly_theme(fig_exc, height=390)
-    st.plotly_chart(fig_exc, use_container_width=True)
-    st.dataframe(exc_df, use_container_width=True, hide_index=True)
+    apply_plotly_theme(fig_exc, height=400, title="PM2.5 Exceedance Days (> 15 µg/m³ WHO Guideline)")
+    st.plotly_chart(fig_exc, width="stretch")
+    st.dataframe(exc_df, width="stretch", hide_index=True)
     st.download_button(
         "Download PM2.5 Exceedances (CSV)",
         data=exc_df.to_csv(index=False).encode("utf-8"),

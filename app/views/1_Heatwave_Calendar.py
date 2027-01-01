@@ -8,14 +8,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.db import get_cities, get_daily_weather_for_city, get_heatwaves, get_year_bounds
-from app.style import PALETTE, apply_plotly_theme, inject_css, render_footer, render_hero, render_kpi
-
-st.set_page_config(page_title="Heatwave Calendar", page_icon="🔥", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero, render_kpi
 
 render_hero(
     "Heatwave Calendar",
     "Daily maximum temperature heatmap and every heatwave (≥ 3 consecutive days with max ≥ 30 °C) detected via SQL gaps-and-islands.",
+    eyebrow="THERMAL EXTREMES · GAPS-AND-ISLANDS SQL",
 )
 
 cities_df = get_cities()
@@ -78,8 +76,8 @@ if not daily_df.empty:
         yaxis=dict(autorange="reversed"),
         xaxis=dict(title="Day of Month", dtick=1),
     )
-    apply_plotly_theme(fig_cal, height=400)
-    st.plotly_chart(fig_cal, use_container_width=True)
+    apply_plotly_theme(fig_cal, height=420, title=f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})")
+    st.plotly_chart(fig_cal, width="stretch")
 else:
     st.info("No weather data found for the selected city and year.")
 
@@ -99,7 +97,7 @@ with left:
                     "peak_temp_c": "Peak (°C)",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
         st.download_button(
@@ -128,11 +126,11 @@ with right:
             labels={"year": "Year", "length_days": "Longest Heatwave (days)", "city_name": "City"},
         )
         fig_yr.update_traces(textposition="outside")
-        apply_plotly_theme(fig_yr, height=380)
-        st.plotly_chart(fig_yr, use_container_width=True)
+        apply_plotly_theme(fig_yr, height=390, title="Longest Heatwave per Year Across All Selected Cities")
+        st.plotly_chart(fig_yr, width="stretch")
 
         top_counts = yearly_longest["city_name"].value_counts().reset_index()
         top_counts.columns = ["City", "Years with Longest Heatwave"]
-        st.dataframe(top_counts, use_container_width=True, hide_index=True)
+        st.dataframe(top_counts, width="stretch", hide_index=True)
 
 render_footer()

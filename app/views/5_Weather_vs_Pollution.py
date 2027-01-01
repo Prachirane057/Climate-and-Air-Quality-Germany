@@ -14,14 +14,12 @@ from app.db import (
     get_wind_rain_corr,
     get_year_bounds,
 )
-from app.style import apply_plotly_theme, inject_css, render_footer, render_hero
-
-st.set_page_config(page_title="Weather vs Pollution", page_icon="💨", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero
 
 render_hero(
     "Weather vs Pollution",
     "Test how wind speed, rainfall, and extreme heat drive PM10 dispersion and ozone formation across German cities.",
+    eyebrow="CORRELATION LAB · OLS REGRESSION",
 )
 
 cities_df = get_cities()
@@ -88,8 +86,8 @@ if len(plot_df) >= 2:
             line=dict(color="#0F172A", width=3, dash="dash"),
         )
     )
-    apply_plotly_theme(fig_sc, height=440)
-    st.plotly_chart(fig_sc, use_container_width=True)
+    apply_plotly_theme(fig_sc, height=450, title=f"{y_var.upper()} vs {x_var.replace('_', ' ').title()} with OLS Fit")
+    st.plotly_chart(fig_sc, width="stretch")
 else:
     st.info("Not enough non-null observations for the current filter selection.")
 
@@ -117,9 +115,9 @@ with col1:
             barmode="group",
             color_discrete_map={"Rain (>1 mm)": "#0284C7", "Dry (≤1 mm)": "#D97706"},
         )
-        apply_plotly_theme(fig_rain, height=380)
-        st.plotly_chart(fig_rain, use_container_width=True)
-        st.dataframe(corr_df, use_container_width=True, hide_index=True)
+        apply_plotly_theme(fig_rain, height=390, title="PM10 on Rain Days (>1 mm) vs Dry Days (≤1 mm)")
+        st.plotly_chart(fig_rain, width="stretch")
+        st.dataframe(corr_df, width="stretch", hide_index=True)
 
 with col2:
     st.subheader("Ozone on Hot Days (≥30 °C) vs Cool Days (<25 °C)")
@@ -141,8 +139,8 @@ with col2:
             barmode="group",
             color_discrete_map={"Hot (≥30 °C)": "#DC2626", "Cool (<25 °C)": "#0F766E"},
         )
-        apply_plotly_theme(fig_o3, height=380)
-        st.plotly_chart(fig_o3, use_container_width=True)
-        st.dataframe(o3_df, use_container_width=True, hide_index=True)
+        apply_plotly_theme(fig_o3, height=390, title="Ozone on Hot Days (≥30 °C) vs Cool Days (<25 °C)")
+        st.plotly_chart(fig_o3, width="stretch")
+        st.dataframe(o3_df, width="stretch", hide_index=True)
 
 render_footer()

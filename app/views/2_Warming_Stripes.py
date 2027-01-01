@@ -8,14 +8,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.db import get_annual_means_by_city, get_cities, get_decade_half_diff, get_warming_trends
-from app.style import apply_plotly_theme, inject_css, render_footer, render_hero, render_kpi
-
-st.set_page_config(page_title="Warming Stripes", page_icon="📊", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero, render_kpi
 
 render_hero(
     "Warming Stripes & Trends",
     "Ed Hawkins-style temperature anomaly stripes (annual mean vs city 2015–2025 baseline), decade-half shifts, and SQL REGR_SLOPE trends.",
+    eyebrow="LONG-TERM SIGNAL · LINEAR REGRESSION",
 )
 
 cities_df = get_cities()
@@ -81,12 +79,13 @@ if not city_annual.empty:
         )
     )
     fig_stripes.update_layout(
+        title=dict(text=f"<b>Warming Stripes — {focus_city} (2015–2025 Anomalies)</b>", x=0.01, font=dict(size=15, color="#0F172A")),
         yaxis=dict(visible=False),
         xaxis=dict(dtick=1, title=""),
-        height=220,
-        margin=dict(l=16, r=16, t=16, b=36),
+        height=240,
+        margin=dict(l=16, r=16, t=42, b=32),
     )
-    st.plotly_chart(fig_stripes, use_container_width=True)
+    st.plotly_chart(fig_stripes, width="stretch")
 
     st.subheader(f"Annual Mean Temperature Anomaly Bar Chart — {focus_city}")
     fig_anom = px.bar(
@@ -100,8 +99,8 @@ if not city_annual.empty:
     )
     fig_anom.add_hline(y=0, line_dash="solid", line_color="#475569")
     fig_anom.update_xaxes(dtick=1)
-    apply_plotly_theme(fig_anom, height=310)
-    st.plotly_chart(fig_anom, use_container_width=True)
+    apply_plotly_theme(fig_anom, height=330, title=f"Annual Mean Temperature Anomaly — {focus_city}")
+    st.plotly_chart(fig_anom, width="stretch")
 
 col1, col2 = st.columns(2)
 with col1:
@@ -119,8 +118,8 @@ with col1:
         )
         fig_tr.update_traces(texttemplate="%{text:+.2f}", textposition="outside")
         fig_tr.update_layout(coloraxis_showscale=False)
-        apply_plotly_theme(fig_tr, height=450)
-        st.plotly_chart(fig_tr, use_container_width=True)
+        apply_plotly_theme(fig_tr, height=460, title="Observed Warming Rate Ranking (°C per Decade)")
+        st.plotly_chart(fig_tr, width="stretch")
 
 with col2:
     st.subheader("Decade-Half Shift (2015–2019 vs 2020–2025)")
@@ -134,7 +133,7 @@ with col2:
                     "diff_c": "Δ (°C)",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             height=450,
         )
@@ -151,7 +150,7 @@ if compare_cities:
         labels={"year": "Year", "annual_mean_c": "Annual Mean (°C)", "city_name": "City"},
     )
     fig_line.update_xaxes(dtick=1)
-    apply_plotly_theme(fig_line, height=380)
-    st.plotly_chart(fig_line, use_container_width=True)
+    apply_plotly_theme(fig_line, height=390, title="Annual Mean Temperature Trajectory (°C)")
+    st.plotly_chart(fig_line, width="stretch")
 
 render_footer()

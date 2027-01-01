@@ -6,14 +6,12 @@ import streamlit as st
 from sqlalchemy import text
 
 from app.db import get_engine
-from app.style import inject_css, render_footer, render_hero
-
-st.set_page_config(page_title="SQL Explorer", page_icon="🧮", layout="wide")
-inject_css()
+from app.style import render_footer, render_hero
 
 render_hero(
     "SQL Query Explorer (16 Capstone Queries)",
     "Inspect and run the exact read-only PostgreSQL analytical queries powering every KPI and chart in this app.",
+    eyebrow="DIRECT SQL CONSOLE · READ-ONLY",
 )
 
 QUERIES = {
@@ -137,7 +135,7 @@ if st.button("Run Query", type="primary"):
         with get_engine().connect() as conn:
             df = pd.read_sql_query(text(sql), conn)
         st.success(f"Returned {len(df):,} rows from PostgreSQL.")
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
         st.download_button(
             label="Download results as CSV",
             data=df.to_csv(index=False).encode("utf-8"),

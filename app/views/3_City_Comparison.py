@@ -8,14 +8,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.db import get_cities, get_city_comparison_metrics, get_monthly_climate, get_year_bounds
-from app.style import apply_plotly_theme, inject_css, render_footer, render_hero
-
-st.set_page_config(page_title="City Comparison", page_icon="🏙️", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero
 
 render_hero(
     "City Comparison & Combined Burden",
     "Rank the 16 state capitals by hot days, frost days, rainfall, sunshine, diurnal range, PM2.5, and combined z-score burden.",
+    eyebrow="BENCHMARKING · COMPOSITE Z-SCORES",
 )
 
 cities_df = get_cities()
@@ -68,8 +66,8 @@ with col_left:
                 )
             )
         fig_radar.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 1])))
-        apply_plotly_theme(fig_radar, height=430)
-        st.plotly_chart(fig_radar, use_container_width=True)
+        apply_plotly_theme(fig_radar, height=440, title="Normalized Multi-Metric Climate & PM2.5 Radar")
+        st.plotly_chart(fig_radar, width="stretch")
 
 with col_right:
     st.subheader("Combined Burden Score (Avg Z-Score: Hot Days + PM2.5)")
@@ -87,8 +85,8 @@ with col_right:
         )
         fig_burden.update_traces(texttemplate="%{text:+.2f}", textposition="outside")
         fig_burden.update_layout(coloraxis_showscale=False)
-        apply_plotly_theme(fig_burden, height=430)
-        st.plotly_chart(fig_burden, use_container_width=True)
+        apply_plotly_theme(fig_burden, height=440, title="Combined Burden Score (Avg Z-Score: Hot Days + PM2.5)")
+        st.plotly_chart(fig_burden, width="stretch")
 
 st.subheader("Metric Breakdown Comparison")
 bar_metric = st.selectbox(
@@ -116,8 +114,8 @@ if not metrics_df.empty:
     )
     fig_bar.update_traces(textposition="outside")
     fig_bar.update_layout(coloraxis_showscale=False)
-    apply_plotly_theme(fig_bar, height=360)
-    st.plotly_chart(fig_bar, use_container_width=True)
+    apply_plotly_theme(fig_bar, height=380, title=f"City Ranking — {bar_metric.replace('_', ' ').title()}")
+    st.plotly_chart(fig_bar, width="stretch")
 
 st.subheader(f"Monthly Climate Profile — {monthly_city} ({year_range[0]}–{year_range[1]})")
 monthly_df = get_monthly_climate(monthly_city, year_range[0], year_range[1])
@@ -133,12 +131,12 @@ if not monthly_df.empty:
                 "avg_monthly_sunshine_h": "Avg Monthly Sunshine (h)",
             }
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
-st.subheader("Full City Metrics & Z-Scores Table")
-st.dataframe(metrics_df, use_container_width=True, hide_index=True)
+st.markdown("### **Full City Metrics & Z-Scores Table**")
+st.dataframe(metrics_df, width="stretch", hide_index=True)
 if not metrics_df.empty:
     st.download_button(
         "Download City Metrics (CSV)",

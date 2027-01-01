@@ -6,14 +6,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.db import get_aq_completeness, get_dq_results, get_etl_run_log
-from app.style import apply_plotly_theme, inject_css, render_footer, render_hero, render_kpi
-
-st.set_page_config(page_title="Data Health", page_icon="✅", layout="wide")
-inject_css()
+from app.style import apply_plotly_theme, render_footer, render_hero, render_kpi
 
 render_hero(
     "Data Health & Pipeline Observability",
     "Audit every ETL step (etl_run_log), verify all 14 data-quality rules (dq_results), and inspect hourly air quality completeness.",
+    eyebrow="PIPELINE OBSERVABILITY · AUDIT LOGS",
 )
 
 run_df = get_etl_run_log()
@@ -53,8 +51,8 @@ if not comp_df.empty:
             hovertemplate="%{y} | %{x}: %{z:.2f}%<extra></extra>",
         )
     )
-    apply_plotly_theme(fig_comp, height=460)
-    st.plotly_chart(fig_comp, use_container_width=True)
+    apply_plotly_theme(fig_comp, height=470, title="Air Quality Hourly Completeness Heatmap (%)")
+    st.plotly_chart(fig_comp, width="stretch")
 else:
     st.info("No hourly air quality rows found yet.")
 
@@ -64,14 +62,14 @@ with col1:
     if not dq_df.empty:
         sev_filter = st.multiselect("Severity", ["ERROR", "WARN"], default=["ERROR", "WARN"])
         view_dq = dq_df[dq_df["severity"].isin(sev_filter)]
-        st.dataframe(view_dq, use_container_width=True, hide_index=True, height=380)
+        st.dataframe(view_dq, width="stretch", hide_index=True, height=380)
     else:
         st.info("No data quality results recorded yet.")
 
 with col2:
     st.subheader("ETL Execution Log (`etl_run_log`)")
     if not run_df.empty:
-        st.dataframe(run_df, use_container_width=True, hide_index=True, height=420)
+        st.dataframe(run_df, width="stretch", hide_index=True, height=420)
     else:
         st.info("No ETL runs logged yet.")
 
