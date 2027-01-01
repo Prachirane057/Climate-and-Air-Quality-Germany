@@ -1,0 +1,132 @@
+"""Heatwave Calendar — daily maximum calendar heatmap and gaps-and-islands table."""
+
+from __future__ import annotations
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from app.db import get_cities, get_daily_weather_for_city, get_heatwaves, get_year_bounds
+from app.style import PALETTE, apply_plotly_theme, inject_css, render_footer, render_hero, render_kpi
+
+st.set_page_config(page_title="Heatwave Calendar", page_icon="🔥", layout="wide")
+inject_css()
+
+render_hero(
+    "Heatwave Calendar",
+    "Daily maximum temperature heatmap and every heatwave (≥ 3 consecutive days with max ≥ 30 °C) detected via SQL gaps-and-islands.",
+)
+
+cities_df = get_cities()
+all_cities = cities_df["city_name"].tolist()
+min_yr, max_yr = get_year_bounds()
+
+with st.sidebar:
+    st.header("Filters")
+    focus_city = st.selectbox("Calendar City", options=all_cities, index=0)
+    cal_year = st.slider("Calendar Year", min_value=min_yr, max_value=max_yr, value=max_yr)
+    table_cities = st.multiselect("Table Cities", options=all_cities, default=all_cities)
+    year_range = st.slider("Table Year Range", min_value=min_yr, max_value=max_yr, value=(min_yr, max_yr))
+    min_days = st.slider("Minimum Heatwave Length (days)", min_value=3, max_value=10, value=3)
+
+daily_df = get_daily_weather_for_city(focus_city, cal_year, cal_year)
+hw_df = get_heatwaves(tuple(table_cities or all_cities), year_range[0], year_range[1], min_days=min_days)
+
+city_hw = hw_df[(hw_df["city_name"] == focus_city) & (hw_df["year"] == cal_year)] if not hw_df.empty else pd.DataFrame()
+
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    render_kpi("Heatwaves (Selection)", f"{len(hw_df):,}", f"{year_range[0]}–{year_range[1]} · ≥{min_days} days")
+with c2:
+    if not hw_df.empty:
+        longest = hw_df.sort_values(["length_days", "peak_temp_c"], ascending=False).iloc[0]
+        render_kpi("Longest Heatwave", f"{int(longest['length_days'])} days", f"{longest['city_name']} ({longest['start_date']})")
+    else:
+        render_kpi("Longest Heatwave", "—", "No heatwaves")
+with c3:
+    if not hw_df.empty:
+        peak = hw_df.sort_values("peak_temp_c", ascending=False).iloc[0]
+        render_kpi("Highest Heatwave Peak", f"{float(peak['peak_temp_c']):.1f} °C", f"{peak['city_name']} · {peak['year']}")
+    else:
+        render_kpi("Highest Heatwave Peak", "—", "No heatwaves")
+with c4:
+    render_kpi(f"{focus_city} ({cal_year})", f"{len(city_hw)}", "heatwaves in calendar year")
+
+st.subheader(f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})")
+if not daily_df.empty:
+    cal = daily_df.copy()
+    cal["date"] = pd.to_datetime(cal["date_key"])
+    cal["month_name"] = cal["date"].dt.strftime("%b")
+    cal["day"] = cal["date"].dt.day
+    month_order = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    pivot = cal.pivot_table(index="month_name", columns="day", values="temp_max_c", aggfunc="mean")
+    pivot = pivot.reindex(month_order)
+
+    fig_cal = go.Figure(
+        data=go.Heatmap(
+            z=pivot.values,
+            x=pivot.columns,
+            y=pivot.index,
+            colorscale="RdYlBu_r",
+            zmid=15,
+            colorbar=dict(title="Max °C"),
+            hovertemplate="%{y} %{x}: %{z:.1f} °C<extra></extra>",
+        )
+    )
+    fig_cal.update_layout(
+        yaxis=dict(autorange="reversed"),
+        xaxis=dict(title="Day of Month", dtick=1),
+    )
+    apply_plotly_theme(fig_cal, height=400)
+    st.plotly_chart(fig_cal, use_container_width=True)
+else:
+    st.info("No weather data found for the selected city and year.")
+
+left, right = st.columns([1.3, 1])
+
+with left:
+    st.subheader("Detected Heatwaves (Gaps-and-Islands SQL)")
+    if not hw_df.empty:
+        st.dataframe(
+            hw_df.rename(
+                columns={
+                    "city_name": "City",
+                    "start_date": "Start Date",
+                    "end_date": "End Date",
+                    "year": "Year",
+                    "length_days": "Length (days)",
+                    "peak_temp_c": "Peak (°C)",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info("No heatwaves match the current filters.")
+
+with right:
+    st.subheader("Longest Heatwave per Year")
+    if not hw_df.empty:
+        yearly_longest = (
+            hw_df.sort_values(["year", "length_days", "peak_temp_c"], ascending=[True, False, False])
+            .groupby("year", as_index=False)
+            .first()
+        )
+        fig_yr = px.bar(
+            yearly_longest,
+            x="year",
+            y="length_days",
+            color="city_name",
+            text="length_days",
+            labels={"year": "Year", "length_days": "Longest Heatwave (days)", "city_name": "City"},
+        )
+        fig_yr.update_traces(textposition="outside")
+        apply_plotly_theme(fig_yr, height=380)
+        st.plotly_chart(fig_yr, use_container_width=True)
+
+        top_counts = yearly_longest["city_name"].value_counts().reset_index()
+        top_counts.columns = ["City", "Years with Longest Heatwave"]
+        st.dataframe(top_counts, use_container_width=True, hide_index=True)
+
+render_footer()
