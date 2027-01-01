@@ -91,5 +91,11 @@ if not exc_df.empty:
     apply_plotly_theme(fig_exc, height=390)
     st.plotly_chart(fig_exc, use_container_width=True)
     st.dataframe(exc_df, use_container_width=True, hide_index=True)
+    st.download_button(
+        "Download PM2.5 Exceedances (CSV)",
+        data=exc_df.to_csv(index=False).encode("utf-8"),
+        file_name=f"pm25_exceedances_{year_range[0]}_{year_range[1]}.csv",
+        mime="text/csv",
+    )
 
 render_footer()
