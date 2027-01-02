@@ -322,6 +322,19 @@ CUSTOM_CSS = """
         margin: 0.85rem 0;
     }
 
+    /* High-contrast single-line chart description strip */
+    .chart-desc {
+        background: rgba(226, 238, 252, 0.72);
+        border-left: 3px solid #0284C7;
+        border-radius: 6px;
+        padding: 0.45rem 0.85rem;
+        margin: 0.1rem 0 0.7rem 0;
+        font-size: 0.89rem;
+        font-weight: 500;
+        color: #0F1F38;
+        line-height: 1.4;
+    }
+
     /* Soft translucent light gray / light navy chart container */
     div[data-testid="stPlotlyChart"] {
         background: rgba(241, 245, 252, 0.72);
