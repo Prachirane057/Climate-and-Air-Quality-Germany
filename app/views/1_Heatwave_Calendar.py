@@ -51,7 +51,6 @@ with c3:
 with c4:
     render_kpi(f"{focus_city} ({cal_year})", f"{len(city_hw)}", "heatwaves in calendar year", accent="indigo")
 
-st.subheader(f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})")
 if not daily_df.empty:
     cal = daily_df.copy()
     cal["date"] = pd.to_datetime(cal["date_key"])
@@ -68,15 +67,39 @@ if not daily_df.empty:
             y=pivot.index,
             colorscale="RdYlBu_r",
             zmid=15,
-            colorbar=dict(title="Max °C"),
-            hovertemplate="%{y} %{x}: %{z:.1f} °C<extra></extra>",
+            xgap=2,
+            ygap=2,
+            colorbar=dict(
+                title=dict(text="<b>Max °C</b>", side="right", font=dict(size=12, color="#0F172A")),
+                thickness=18,
+                len=0.92,
+                x=1.02,
+                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#0F172A"),
+                outlinewidth=1,
+                outlinecolor="rgba(30, 58, 95, 0.18)",
+            ),
+            hovertemplate="<b>%{y} %{x}, " + str(cal_year) + "</b><br>Max Temp: %{z:.1f} °C<extra></extra>",
         )
     )
-    fig_cal.update_layout(
-        yaxis=dict(autorange="reversed"),
-        xaxis=dict(title="Day of Month", dtick=1),
+    apply_plotly_theme(
+        fig_cal,
+        height=540,
+        title=f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})",
     )
-    apply_plotly_theme(fig_cal, height=420, title=f"Daily Maximum Temperature Calendar — {focus_city} ({cal_year})")
+    fig_cal.update_layout(
+        margin=dict(l=56, r=96, t=68, b=58),
+        yaxis=dict(
+            autorange="reversed",
+            showgrid=False,
+            tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#0F172A"),
+        ),
+        xaxis=dict(
+            title=dict(text="Day of Month", font=dict(size=12, color="#1E3A5F")),
+            dtick=1,
+            showgrid=False,
+            tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#1E293B"),
+        ),
+    )
     st.plotly_chart(fig_cal, width="stretch")
 else:
     st.info("No weather data found for the selected city and year.")
