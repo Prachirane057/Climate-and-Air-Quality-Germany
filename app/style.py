@@ -68,13 +68,15 @@ CUSTOM_CSS = """
 
     /* Sleek translucent header bar */
     header[data-testid="stHeader"] {
-        background: rgba(248, 250, 252, 0.80) !important;
+        background: rgba(248, 250, 252, 0.85) !important;
         backdrop-filter: blur(12px);
         border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+        height: 3.2rem;
     }
 
     .block-container {
-        padding-top: 1.35rem;
+        /* Generous top clearance so the hero banner's top corners are never clipped by stHeader */
+        padding-top: 4.5rem !important;
         padding-bottom: 2.8rem;
         max-width: 1420px;
     }
@@ -224,18 +226,19 @@ CUSTOM_CSS = """
         color: #0F172A !important;
     }
 
-    /* Executive light-navy gradient hero banner */
+    /* Executive light-navy gradient hero banner — uniform 14px radius on all four corners */
     .hero-banner {
         position: relative;
+        overflow: hidden;
         background:
             radial-gradient(circle at 92% 20%, rgba(56, 189, 248, 0.22), transparent 38%),
             linear-gradient(125deg, #0F1F38 0%, #163256 60%, #0F5E6B 100%);
         color: #FFFFFF;
-        padding: 1.5rem 1.85rem;
-        border-radius: 14px;
+        padding: 1.55rem 1.85rem;
+        border-radius: 14px !important;
         border: 1px solid rgba(56, 189, 248, 0.25);
         box-shadow: 0 10px 26px rgba(15, 23, 42, 0.11);
-        margin-bottom: 1.3rem;
+        margin: 0.25rem 0 1.35rem 0;
     }
     .hero-eyebrow {
         font-family: 'IBM Plex Mono', monospace !important;
