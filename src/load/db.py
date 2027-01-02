@@ -10,14 +10,18 @@ from typing import Iterator
 import pandas as pd
 from sqlalchemy import Engine, create_engine, text
 
-from src.config import DATABASE_URL, SQL_DIR
+from src.config import DATABASE_URL, SQL_DIR, normalize_database_url
 
 logger = logging.getLogger(__name__)
 
 
 def get_engine(database_url: str = DATABASE_URL) -> Engine:
     """Create a SQLAlchemy engine pointing at PostgreSQL."""
-    return create_engine(database_url, future=True, pool_pre_ping=True)
+    return create_engine(
+        normalize_database_url(database_url),
+        future=True,
+        pool_pre_ping=True,
+    )
 
 
 def execute_sql_file(engine: Engine, filename: str) -> None:

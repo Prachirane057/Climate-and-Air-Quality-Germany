@@ -15,9 +15,21 @@ SQL_DIR = PROJECT_ROOT / "sql"
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg2://analyst:change_me@localhost:5432/capstone",
+
+def normalize_database_url(database_url: str) -> str:
+    """Use psycopg2 for Neon and other PostgreSQL URLs in this app."""
+    if database_url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + database_url[len("postgresql://") :]
+    if database_url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + database_url[len("postgres://") :]
+    return database_url
+
+
+DATABASE_URL = normalize_database_url(
+    os.getenv(
+        "DATABASE_URL",
+        "postgresql+psycopg2://analyst:change_me@localhost:5432/capstone",
+    )
 )
 
 WEATHER_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"

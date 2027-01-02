@@ -14,6 +14,8 @@ import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import Engine, create_engine, text
 
+from src.config import normalize_database_url
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -28,7 +30,11 @@ def get_engine() -> Engine:
             db_url = st.secrets.get("DATABASE_URL")
         except Exception:
             db_url = None
-    return create_engine(db_url or DEFAULT_DB_URL, future=True, pool_pre_ping=True)
+    return create_engine(
+        normalize_database_url(db_url or DEFAULT_DB_URL),
+        future=True,
+        pool_pre_ping=True,
+    )
 
 
 def _query(sql: str, params: dict | None = None) -> pd.DataFrame:

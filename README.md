@@ -81,6 +81,20 @@ python -m src.benchmark_query11
 streamlit run app/Home.py
 ```
 
+### Neon setup
+
+The Neon CLI can link the existing project and production branch:
+
+```bash
+neon init -y --org-id org-wild-feather-98614824 --project-id wispy-water-76104042 --branch production --services postgres
+neon deploy
+```
+
+`neon init` pulls `DATABASE_URL` and `DATABASE_URL_UNPOOLED` into `.env`.
+For Streamlit Community Cloud, add the pooled Neon URL as the top-level
+`DATABASE_URL` secret in Settings → Secrets. The app uses SQLAlchemy with
+`psycopg2-binary`; pooled URLs should use `sslmode=require`.
+
 ## Engineering Highlights
 - **Raw layer & replayability:** Every API response is persisted to `data/raw/openmeteo/` first so the warehouse rebuilds without re-hitting Open-Meteo.
 - **Idempotency:** All writes use `INSERT ... ON CONFLICT`; hourly air quality uses PostgreSQL `COPY` into a temp staging table before upsert.
