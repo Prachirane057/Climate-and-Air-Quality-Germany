@@ -43,7 +43,6 @@ with st.sidebar:
         help="Applies to KPI cards, the 16-city monthly heatmap, the heatwaves table, and the yearly chart.",
     )
     year_range = st.slider("Table Year Range", min_value=min_yr, max_value=max_yr, value=(min_yr, max_yr))
-    min_days = st.slider("Minimum Heatwave Length (days)", min_value=3, max_value=10, value=3)
 
 selected_table_cities = tuple(table_cities or all_cities)
 if focus_city == "All Cities (Daily Avg)":
@@ -52,7 +51,8 @@ if focus_city == "All Cities (Daily Avg)":
 else:
     daily_df = get_daily_weather_for_city(focus_city, cal_year, cal_year)
 
-hw_df = get_heatwaves(selected_table_cities, year_range[0], year_range[1], min_days=min_days)
+# Project PDF definition: heatwave = >= 3 consecutive days with temp_max_c >= 30 C
+hw_df = get_heatwaves(selected_table_cities, year_range[0], year_range[1], min_days=3)
 if focus_city != "All Cities (Daily Avg)":
     city_hw = hw_df[(hw_df["city_name"] == focus_city) & (hw_df["year"] == cal_year)] if not hw_df.empty else pd.DataFrame()
 else:
@@ -60,7 +60,7 @@ else:
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    render_kpi("Heatwaves (Selection)", f"{len(hw_df):,}", f"{year_range[0]}–{year_range[1]} · ≥{min_days} days", accent="amber")
+    render_kpi("Heatwaves (Selection)", f"{len(hw_df):,}", f"{year_range[0]}–{year_range[1]} · ≥3 days", accent="amber")
 with c2:
     if not hw_df.empty:
         longest = hw_df.sort_values(["length_days", "peak_temp_c"], ascending=False).iloc[0]
