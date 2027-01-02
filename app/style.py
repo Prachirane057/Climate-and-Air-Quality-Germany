@@ -123,7 +123,7 @@ CUSTOM_CSS = """
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]):not([translate="no"]) {
         font-family: 'IBM Plex Sans', sans-serif !important;
         font-weight: 500 !important;
-        font-size: 0.89rem !important;
+        font-size: 0.86rem !important;
         color: #E2E8F0 !important;
         white-space: nowrap !important;
     }

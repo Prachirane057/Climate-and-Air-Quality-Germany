@@ -7,7 +7,14 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.db import get_cities, get_daily_weather_for_city, get_heatwaves, get_year_bounds
+from app.db import (
+    get_all_cities_daily_avg,
+    get_cities,
+    get_city_month_max_matrix,
+    get_daily_weather_for_city,
+    get_heatwaves,
+    get_year_bounds,
+)
 from app.style import apply_plotly_theme, render_footer, render_hero, render_kpi
 
 render_hero(
@@ -22,16 +29,34 @@ min_yr, max_yr = get_year_bounds()
 
 with st.sidebar:
     st.header("Filters")
-    focus_city = st.selectbox("Calendar City", options=all_cities, index=0)
+    focus_city = st.selectbox(
+        "Calendar City",
+        options=["All Cities (Daily Avg)"] + all_cities,
+        index=0,
+        help="Pick one city or view the daily average across all 16 capitals.",
+    )
     cal_year = st.slider("Calendar Year", min_value=min_yr, max_value=max_yr, value=max_yr)
-    table_cities = st.multiselect("Table Cities", options=all_cities, default=all_cities)
+    table_cities = st.multiselect(
+        "Table & Overview Cities",
+        options=all_cities,
+        default=all_cities,
+        help="Applies to KPI cards, the 16-city monthly heatmap, the heatwaves table, and the yearly chart.",
+    )
     year_range = st.slider("Table Year Range", min_value=min_yr, max_value=max_yr, value=(min_yr, max_yr))
     min_days = st.slider("Minimum Heatwave Length (days)", min_value=3, max_value=10, value=3)
 
-daily_df = get_daily_weather_for_city(focus_city, cal_year, cal_year)
-hw_df = get_heatwaves(tuple(table_cities or all_cities), year_range[0], year_range[1], min_days=min_days)
+selected_table_cities = tuple(table_cities or all_cities)
+if focus_city == "All Cities (Daily Avg)":
+    daily_df = get_all_cities_daily_avg(cal_year)
+    city_hw = pd.DataFrame()
+else:
+    daily_df = get_daily_weather_for_city(focus_city, cal_year, cal_year)
 
-city_hw = hw_df[(hw_df["city_name"] == focus_city) & (hw_df["year"] == cal_year)] if not hw_df.empty else pd.DataFrame()
+hw_df = get_heatwaves(selected_table_cities, year_range[0], year_range[1], min_days=min_days)
+if focus_city != "All Cities (Daily Avg)":
+    city_hw = hw_df[(hw_df["city_name"] == focus_city) & (hw_df["year"] == cal_year)] if not hw_df.empty else pd.DataFrame()
+else:
+    city_hw = hw_df[hw_df["year"] == cal_year] if not hw_df.empty else pd.DataFrame()
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
@@ -103,6 +128,51 @@ if not daily_df.empty:
     st.plotly_chart(fig_cal, width="stretch")
 else:
     st.info("No weather data found for the selected city and year.")
+
+# Show ALL selected cities side-by-side in a monthly max temperature matrix
+matrix_df = get_city_month_max_matrix(selected_table_cities, cal_year)
+if not matrix_df.empty:
+    month_labels = {
+        1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
+        7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
+    }
+    m_df = matrix_df.copy()
+    m_df["month_name"] = m_df["month"].map(month_labels)
+    m_pivot = m_df.pivot_table(index="city_name", columns="month_name", values="avg_max_c", aggfunc="mean")
+    m_pivot = m_pivot.reindex(columns=list(month_labels.values()))
+
+    fig_matrix = go.Figure(
+        data=go.Heatmap(
+            z=m_pivot.values,
+            x=m_pivot.columns,
+            y=m_pivot.index,
+            colorscale="RdYlBu_r",
+            zmid=15,
+            xgap=2,
+            ygap=2,
+            colorbar=dict(
+                title=dict(text="<b>Avg Max °C</b>", side="right", font=dict(size=12, color="#0F172A")),
+                thickness=18,
+                len=0.92,
+                x=1.02,
+                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#0F172A"),
+                outlinewidth=1,
+                outlinecolor="rgba(30, 58, 95, 0.18)",
+            ),
+            hovertemplate="<b>%{y} — %{x} " + str(cal_year) + "</b><br>Avg Max Temp: %{z:.1f} °C<extra></extra>",
+        )
+    )
+    apply_plotly_theme(
+        fig_matrix,
+        height=max(420, 26 * len(m_pivot.index) + 120),
+        title=f"All Selected Cities — Monthly Avg Maximum Temperature ({cal_year})",
+    )
+    fig_matrix.update_layout(
+        margin=dict(l=98, r=104, t=68, b=52),
+        xaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#0F172A")),
+        yaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=11.5, color="#0F172A")),
+    )
+    st.plotly_chart(fig_matrix, width="stretch")
 
 left, right = st.columns([1.3, 1])
 

@@ -202,6 +202,40 @@ def get_daily_weather_for_city(city_name: str, start_year: int, end_year: int) -
 
 
 @st.cache_data(ttl=600)
+def get_all_cities_daily_avg(year: int) -> pd.DataFrame:
+    return _query(
+        """
+        SELECT w.date_key, d.year, d.month, d.day_of_year,
+               ROUND(AVG(w.temp_max_c)::numeric, 2) AS temp_max_c
+        FROM fact_weather_daily w
+        JOIN dim_date d ON d.date_key = w.date_key
+        WHERE d.year = :year
+        GROUP BY w.date_key, d.year, d.month, d.day_of_year
+        ORDER BY w.date_key
+        """,
+        {"year": year},
+    )
+
+
+@st.cache_data(ttl=600)
+def get_city_month_max_matrix(cities: tuple[str, ...], year: int) -> pd.DataFrame:
+    return _query(
+        """
+        SELECT c.city_name, d.month,
+               ROUND(AVG(w.temp_max_c)::numeric, 2) AS avg_max_c
+        FROM fact_weather_daily w
+        JOIN dim_city c ON c.city_id = w.city_id
+        JOIN dim_date d ON d.date_key = w.date_key
+        WHERE c.city_name = ANY(:cities)
+          AND d.year = :year
+        GROUP BY c.city_name, d.month
+        ORDER BY c.city_name, d.month
+        """,
+        {"cities": list(cities), "year": year},
+    )
+
+
+@st.cache_data(ttl=600)
 def get_heatwaves(cities: tuple[str, ...], start_year: int, end_year: int, min_days: int = 3) -> pd.DataFrame:
     return _query(
         """

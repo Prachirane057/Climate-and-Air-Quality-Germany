@@ -25,19 +25,19 @@ inject_css()
 render_sidebar_brand()
 
 pages = {
-    "Analytics": [
-        st.Page("views/0_Overview.py", title="Overview", icon=":material/dashboard:", default=True),
-        st.Page("views/1_Heatwave_Calendar.py", title="Heatwaves", icon=":material/local_fire_department:"),
+    "Climate & Weather": [
+        st.Page("views/0_Overview.py", title="Executive Overview", icon=":material/dashboard:", default=True),
+        st.Page("views/1_Heatwave_Calendar.py", title="Heatwave Calendar", icon=":material/local_fire_department:"),
         st.Page("views/2_Warming_Stripes.py", title="Warming Trends", icon=":material/thermostat:"),
-        st.Page("views/3_City_Comparison.py", title="City Ranking", icon=":material/compare_arrows:"),
+        st.Page("views/3_City_Comparison.py", title="City Comparison", icon=":material/compare_arrows:"),
     ],
-    "Air Quality": [
-        st.Page("views/4_Air_Quality.py", title="Air Quality", icon=":material/air:"),
-        st.Page("views/5_Weather_vs_Pollution.py", title="Weather Link", icon=":material/scatter_plot:"),
+    "Air Quality Analysis": [
+        st.Page("views/4_Air_Quality.py", title="Pollution & Alerts", icon=":material/air:"),
+        st.Page("views/5_Weather_vs_Pollution.py", title="Weather vs Pollution", icon=":material/scatter_plot:"),
     ],
-    "Engineering": [
-        st.Page("views/6_Data_Health.py", title="Data Health", icon=":material/verified_user:"),
-        st.Page("views/7_SQL_Explorer.py", title="SQL Lab", icon=":material/terminal:"),
+    "Data & SQL": [
+        st.Page("views/6_Data_Health.py", title="Data Quality & Logs", icon=":material/verified_user:"),
+        st.Page("views/7_SQL_Explorer.py", title="SQL Query Lab", icon=":material/terminal:"),
     ],
 }
 
