@@ -168,7 +168,7 @@ CUSTOM_CSS = """
         width: 34px;
         height: 34px;
         border-radius: 9px;
-        background: linear-gradient(135deg, #38BDF8 0%, #0D9488 100%);
+        background: linear-gradient(135deg, #7DD3FC 0%, #2DD4BF 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -176,12 +176,13 @@ CUSTOM_CSS = """
         font-weight: 700;
         font-size: 0.86rem;
         color: #061325;
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        box-shadow: 0 0 18px rgba(125, 211, 252, 0.55);
     }
     .sidebar-brand-title {
         font-weight: 700;
         font-size: 1rem;
-        color: #F8FAFC !important;
+        color: #F0F9FF !important;
+        text-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
         letter-spacing: -0.01em;
         line-height: 1.15;
     }
@@ -214,16 +215,16 @@ CUSTOM_CSS = """
         animation: pulseDot 2s infinite;
     }
 
-    /* Bold typographic hierarchy */
+    /* Refined steel-blue headings & table titles (softer, theme-matched) */
     h1 {
         font-weight: 700 !important;
         letter-spacing: -0.025em !important;
-        color: #0F172A !important;
+        color: #1E4976 !important;
     }
     h2, h3 {
         font-weight: 700 !important;
         letter-spacing: -0.015em !important;
-        color: #0F172A !important;
+        color: #2B5B8C !important;
     }
 
     /* Executive light-navy gradient hero banner — uniform 14px radius on all four corners */
@@ -300,7 +301,7 @@ CUSTOM_CSS = """
         font-family: 'IBM Plex Mono', monospace !important;
         font-size: 1.65rem;
         font-weight: 700;
-        color: #0F172A;
+        color: #1E3A5F;
         line-height: 1.15;
         letter-spacing: -0.02em;
     }
@@ -331,7 +332,7 @@ CUSTOM_CSS = """
         margin: 0.1rem 0 0.7rem 0;
         font-size: 0.89rem;
         font-weight: 500;
-        color: #0F1F38;
+        color: #234870;
         line-height: 1.4;
     }
 
@@ -490,7 +491,7 @@ def apply_plotly_theme(fig: go.Figure, height: int = 420, title: str | None = No
             xanchor="left",
             yanchor="top",
             pad=dict(b=12),
-            font=dict(family="IBM Plex Sans, sans-serif", size=15.5, color="#0F172A"),
+            font=dict(family="IBM Plex Sans, sans-serif", size=15.5, color="#2B5B8C"),
         )
     fig.update_layout(**layout_kwargs)
     fig.update_xaxes(

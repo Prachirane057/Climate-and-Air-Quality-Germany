@@ -114,11 +114,11 @@ if not annual_df.empty:
             xgap=1,
             ygap=2 if focus_city == ALL_OPTION else 0,
             colorbar=dict(
-                title=dict(text="<b>Anomaly °C</b>", side="right", font=dict(size=12, color="#0F172A")),
+                title=dict(text="<b>Anomaly °C</b>", side="right", font=dict(size=12, color="#2B5B8C")),
                 thickness=16,
                 len=0.92,
                 x=1.02,
-                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#0F172A"),
+                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#334E68"),
                 outlinewidth=1,
                 outlinecolor="rgba(30, 58, 95, 0.18)",
             ),
@@ -128,7 +128,7 @@ if not annual_df.empty:
     apply_plotly_theme(fig_stripes, height=stripes_height, title=stripes_title)
     fig_stripes.update_layout(
         margin=dict(l=98 if show_y else 24, r=104, t=64, b=46),
-        yaxis=dict(visible=show_y, showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=11.5, color="#0F172A")),
+        yaxis=dict(visible=show_y, showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=11.5, color="#334E68")),
         xaxis=dict(dtick=1, title="", showgrid=False, tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#1E293B")),
     )
     st.plotly_chart(fig_stripes, width="stretch")

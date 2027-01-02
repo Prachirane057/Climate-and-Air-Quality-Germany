@@ -95,11 +95,11 @@ if not daily_df.empty:
             xgap=2,
             ygap=2,
             colorbar=dict(
-                title=dict(text="<b>Max °C</b>", side="right", font=dict(size=12, color="#0F172A")),
+                title=dict(text="<b>Max °C</b>", side="right", font=dict(size=12, color="#2B5B8C")),
                 thickness=18,
                 len=0.92,
                 x=1.02,
-                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#0F172A"),
+                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#334E68"),
                 outlinewidth=1,
                 outlinecolor="rgba(30, 58, 95, 0.18)",
             ),
@@ -116,7 +116,7 @@ if not daily_df.empty:
         yaxis=dict(
             autorange="reversed",
             showgrid=False,
-            tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#0F172A"),
+            tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#334E68"),
         ),
         xaxis=dict(
             title=dict(text="Day of Month", font=dict(size=12, color="#1E3A5F")),
@@ -151,11 +151,11 @@ if not matrix_df.empty:
             xgap=2,
             ygap=2,
             colorbar=dict(
-                title=dict(text="<b>Avg Max °C</b>", side="right", font=dict(size=12, color="#0F172A")),
+                title=dict(text="<b>Avg Max °C</b>", side="right", font=dict(size=12, color="#2B5B8C")),
                 thickness=18,
                 len=0.92,
                 x=1.02,
-                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#0F172A"),
+                tickfont=dict(family="IBM Plex Mono, monospace", size=11, color="#334E68"),
                 outlinewidth=1,
                 outlinecolor="rgba(30, 58, 95, 0.18)",
             ),
@@ -169,8 +169,8 @@ if not matrix_df.empty:
     )
     fig_matrix.update_layout(
         margin=dict(l=98, r=104, t=68, b=52),
-        xaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#0F172A")),
-        yaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=11.5, color="#0F172A")),
+        xaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=12, color="#334E68")),
+        yaxis=dict(title="", showgrid=False, tickfont=dict(family="IBM Plex Sans, sans-serif", size=11.5, color="#334E68")),
     )
     st.plotly_chart(fig_matrix, width="stretch")
 
