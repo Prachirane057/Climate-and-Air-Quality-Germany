@@ -22,8 +22,13 @@ DEFAULT_DB_URL = "postgresql+psycopg2://analyst:change_me@localhost:5432/capston
 
 @st.cache_resource
 def get_engine() -> Engine:
-    db_url = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
-    return create_engine(db_url, future=True, pool_pre_ping=True)
+    db_url = os.getenv("DATABASE_URL")
+    if not db_url:
+        try:
+            db_url = st.secrets.get("DATABASE_URL")
+        except Exception:
+            db_url = None
+    return create_engine(db_url or DEFAULT_DB_URL, future=True, pool_pre_ping=True)
 
 
 def _query(sql: str, params: dict | None = None) -> pd.DataFrame:
