@@ -36,8 +36,25 @@ CUSTOM_CSS = """
         50% { opacity: 0.78; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
     }
 
-    html, body, [class*="css"], .stApp, p, label, span, div, button, input, select {
-        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    html, body, [class*="css"], .stApp {
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp input, .stApp select, .stApp textarea, .stApp button {
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    /* Preserve Streamlit's Material Symbols icon font (prevents raw ligature text!) */
+    [data-testid="stIconMaterial"],
+    span[data-testid="stIconMaterial"],
+    .material-symbols-rounded,
+    .material-symbols-outlined,
+    span[translate="no"] {
+        font-family: 'Material Symbols Rounded', 'Material Symbols Outlined' !important;
+        font-weight: normal !important;
+        font-style: normal !important;
+        letter-spacing: normal !important;
+        text-transform: none !important;
+        -webkit-font-smoothing: antialiased;
     }
 
     /* Airy enterprise canvas with subtle cool navy-blue radial tint */
@@ -85,9 +102,12 @@ CUSTOM_CSS = """
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
         border-radius: 9px;
-        margin: 2px 8px;
+        margin: 3px 8px;
         padding: 0.48rem 0.72rem;
         border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
         transition: all 0.16s ease;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover {
@@ -98,14 +118,26 @@ CUSTOM_CSS = """
         background: linear-gradient(90deg, rgba(2, 132, 199, 0.30) 0%, rgba(13, 148, 136, 0.18) 100%);
         border: 1px solid rgba(56, 189, 248, 0.45);
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]):not([translate="no"]) {
+        font-family: 'IBM Plex Sans', sans-serif !important;
         font-weight: 500 !important;
         font-size: 0.89rem !important;
         color: #E2E8F0 !important;
+        white-space: nowrap !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span[translate="no"] {
+        font-size: 1.12rem !important;
+        color: #94A3B8 !important;
+        flex-shrink: 0;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span:not([data-testid="stIconMaterial"]):not([translate="no"]) {
         color: #7DD3FC !important;
         font-weight: 700 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span[translate="no"] {
+        color: #38BDF8 !important;
     }
     section[data-testid="stSidebar"] .stMultiSelect span[data-baseweb="tag"] {
         background: #0284C7 !important;
