@@ -62,6 +62,7 @@ elif rain_filter == "Dry days (≤ 1 mm)":
     joined_df = joined_df[joined_df["precipitation_mm"] <= 1.0]
 
 st.subheader("Scatter Plot with Linear Regression Line")
+st.caption("Shows how daily pollutant levels vary with the selected weather driver; the dashed OLS line summarizes the overall trend (r = correlation, slope = rate of change).")
 plot_df = joined_df[[x_var, y_var, "city_name", "date_key"]].dropna()
 if len(plot_df) >= 2:
     fig_sc = px.scatter(
@@ -97,6 +98,7 @@ o3_df = get_ozone_hot_vs_cool()
 col1, col2 = st.columns(2)
 with col1:
     st.subheader("PM10 on Rain Days (>1 mm) vs Dry Days (≤1 mm)")
+    st.caption("Compares average PM10 on rainy vs dry days across all 16 cities to show how rainfall washes airborne particles out.")
     if not corr_df.empty:
         melted = corr_df.melt(
             id_vars=["city_name", "corr_wind_pm10"],
@@ -121,6 +123,7 @@ with col1:
 
 with col2:
     st.subheader("Ozone on Hot Days (≥30 °C) vs Cool Days (<25 °C)")
+    st.caption("Compares peak 8-hour rolling ozone (O₃) on hot vs cooler days across all 16 cities to show how heat boosts ozone levels.")
     if not o3_df.empty:
         melted_o3 = o3_df.melt(
             id_vars=["city_name"],
