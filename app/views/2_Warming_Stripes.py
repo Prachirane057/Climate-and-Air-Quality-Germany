@@ -79,13 +79,19 @@ if not city_annual.empty:
         )
     )
     fig_stripes.update_layout(
-        title=dict(text=f"<b>Warming Stripes — {focus_city} (2015–2025 Anomalies)</b>", x=0.01, font=dict(size=15.5, color="#F8FAFC")),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        title=dict(
+            text=f"<b>Warming Stripes — {focus_city} (2015–2025 Anomalies)</b>",
+            x=0.01,
+            y=0.95,
+            xanchor="left",
+            font=dict(family="IBM Plex Sans, sans-serif", size=15.5, color="#0F172A"),
+        ),
+        paper_bgcolor="rgba(241, 245, 249, 0.65)",
+        plot_bgcolor="rgba(226, 234, 246, 0.42)",
         yaxis=dict(visible=False),
-        xaxis=dict(dtick=1, title="", color="#CBD5E1"),
-        height=240,
-        margin=dict(l=16, r=16, t=44, b=32),
+        xaxis=dict(dtick=1, title="", color="#1E293B"),
+        height=250,
+        margin=dict(l=18, r=18, t=54, b=36),
     )
     st.plotly_chart(fig_stripes, width="stretch")
 
@@ -99,7 +105,7 @@ if not city_annual.empty:
         color_continuous_midpoint=0,
         labels={"year": "Year", "anomaly_c": "Anomaly (°C vs city mean)"},
     )
-    fig_anom.add_hline(y=0, line_dash="solid", line_color="#94A3B8")
+    fig_anom.add_hline(y=0, line_dash="solid", line_color="#334155")
     fig_anom.update_xaxes(dtick=1)
     apply_plotly_theme(fig_anom, height=330, title=f"Annual Mean Temperature Anomaly — {focus_city}")
     st.plotly_chart(fig_anom, width="stretch")

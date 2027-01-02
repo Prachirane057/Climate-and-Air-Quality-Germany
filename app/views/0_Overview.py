@@ -129,19 +129,19 @@ with left:
         fig_map.update_geos(
             center=dict(lat=51.1, lon=10.4),
             projection_scale=11.5,
-            bgcolor="rgba(0,0,0,0)",
+            bgcolor="rgba(226, 234, 246, 0.35)",
             showland=True,
-            landcolor="#111D33",
+            landcolor="#DCE5F2",
             showocean=True,
-            oceancolor="#070E1C",
+            oceancolor="rgba(203, 222, 244, 0.55)",
             showlakes=True,
-            lakecolor="#070E1C",
+            lakecolor="rgba(203, 222, 244, 0.55)",
             showcountries=True,
-            countrycolor="#334155",
+            countrycolor="#7C92B0",
             showcoastlines=True,
-            coastlinecolor="#475569",
+            coastlinecolor="#64748B",
         )
-        apply_plotly_theme(fig_map, height=440, title="Germany State Capitals — Spatial Thermal & Air Profile")
+        apply_plotly_theme(fig_map, height=460, title="Germany State Capitals — Spatial Thermal & Air Profile")
         st.plotly_chart(fig_map, width="stretch")
 
 with right:

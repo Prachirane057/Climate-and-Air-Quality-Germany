@@ -65,12 +65,19 @@ with col_left:
                     name=city,
                 )
             )
-        fig_radar.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 1])))
-        apply_plotly_theme(fig_radar, height=440, title="Normalized Multi-Metric Climate & PM2.5 Radar")
+        fig_radar.update_layout(
+            polar=dict(
+                bgcolor="rgba(226, 234, 246, 0.35)",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="rgba(30, 58, 95, 0.14)"),
+                angularaxis=dict(gridcolor="rgba(30, 58, 95, 0.14)"),
+            )
+        )
+        apply_plotly_theme(fig_radar, height=470, title="Normalized Multi-Metric Climate & PM2.5 Radar")
+        fig_radar.update_layout(margin=dict(l=48, r=48, t=72, b=96), legend=dict(y=-0.16))
         st.plotly_chart(fig_radar, width="stretch")
 
 with col_right:
-    st.subheader("Combined Burden Score (Avg Z-Score: Hot Days + PM2.5)")
+    st.markdown("### **Combined Burden Score**")
     if not metrics_df.empty:
         fig_burden = px.bar(
             metrics_df.sort_values("combined_burden"),
@@ -85,7 +92,7 @@ with col_right:
         )
         fig_burden.update_traces(texttemplate="%{text:+.2f}", textposition="outside")
         fig_burden.update_layout(coloraxis_showscale=False)
-        apply_plotly_theme(fig_burden, height=440, title="Combined Burden Score (Avg Z-Score: Hot Days + PM2.5)")
+        apply_plotly_theme(fig_burden, height=470, title="Combined Burden Score (Avg Z-Score: Hot Days + PM2.5)")
         st.plotly_chart(fig_burden, width="stretch")
 
 st.subheader("Metric Breakdown Comparison")

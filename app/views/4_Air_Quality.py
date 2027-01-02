@@ -55,7 +55,6 @@ with c3:
     peak_val = f"{valid_vals.max():.2f} µg/m³" if len(valid_vals) > 0 else "—"
     render_kpi("Peak Daily Value", peak_val, "Highest valid reading", accent="amber")
 
-st.subheader(f"Daily {meta['label']} Time Series")
 if not aq_df.empty:
     fig_ts = px.line(
         aq_df,
@@ -71,22 +70,24 @@ if not aq_df.empty:
         annotation_text=meta["guideline_label"],
         annotation_position="top left",
     )
-    apply_plotly_theme(fig_ts, height=440, title=f"Daily {meta['label']} Time Series vs Guideline")
+    apply_plotly_theme(fig_ts, height=460, title=f"Daily {meta['label']} Time Series vs Guideline")
     st.plotly_chart(fig_ts, width="stretch")
 else:
     st.info("No air quality data available for the selected filters.")
 
-st.subheader("PM2.5 Exceedance Days (> 15 µg/m³ WHO Guideline) — All 16 Cities")
 if not exc_df.empty:
+    exc_plot = exc_df.copy()
+    exc_plot["year"] = exc_plot["year"].astype(str)
     fig_exc = px.bar(
-        exc_df,
+        exc_plot,
         x="city_name",
         y="exceedance_days",
         color="year",
         barmode="group",
         labels={"city_name": "City", "exceedance_days": "Days > 15 µg/m³", "year": "Year"},
     )
-    apply_plotly_theme(fig_exc, height=400, title="PM2.5 Exceedance Days (> 15 µg/m³ WHO Guideline)")
+    apply_plotly_theme(fig_exc, height=430, title="PM2.5 Exceedance Days (> 15 µg/m³ WHO Guideline) — All 16 Cities")
+    fig_exc.update_layout(margin=dict(l=46, r=24, t=64, b=104), legend=dict(y=-0.28))
     st.plotly_chart(fig_exc, width="stretch")
     st.dataframe(exc_df, width="stretch", hide_index=True)
     st.download_button(

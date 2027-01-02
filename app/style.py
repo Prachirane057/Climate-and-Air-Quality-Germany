@@ -1,4 +1,9 @@
-"""Ultra-premium dark command-center UI system for Climate Intel DE."""
+"""Enterprise high-tech UI system for Climate Intel DE.
+
+Uses IBM Plex Sans / IBM Plex Mono typography, a refined dark command sidebar
+with Material icons, airy light gray / soft translucent navy chart panels, and
+collision-free chart legends placed cleanly below every plot.
+"""
 
 from __future__ import annotations
 
@@ -6,162 +11,166 @@ import plotly.graph_objects as go
 import streamlit as st
 
 PALETTE = {
-    "cyan": "#22D3EE",
-    "teal": "#2DD4BF",
-    "emerald": "#34D399",
-    "amber": "#FBBF24",
-    "orange": "#FB923C",
-    "coral": "#F87171",
-    "rose": "#FB7185",
-    "indigo": "#818CF8",
-    "sky": "#38BDF8",
-    "text": "#F1F5F9",
-    "muted": "#94A3B8",
-    "grid": "rgba(148, 163, 184, 0.14)",
-    "panel": "rgba(13, 21, 38, 0.85)",
+    "navy": "#0F172A",
+    "navy_mid": "#1E3A5F",
+    "blue": "#0284C7",
+    "teal": "#0D9488",
+    "emerald": "#059669",
+    "amber": "#D97706",
+    "coral": "#DC2626",
+    "indigo": "#4F46E5",
+    "muted": "#64748B",
+    "border": "rgba(15, 23, 42, 0.10)",
+    "grid": "rgba(30, 58, 95, 0.10)",
+    # Light gray / soft light navy with subtle transparency for charts
+    "chart_paper": "rgba(241, 245, 249, 0.65)",
+    "chart_plot": "rgba(226, 234, 246, 0.42)",
 }
 
 CUSTOM_CSS = """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
     @keyframes pulseDot {
-        0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-        50% { opacity: 0.75; box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+        0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+        50% { opacity: 0.78; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
     }
 
-    @keyframes shimmerBorder {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
+    html, body, [class*="css"], .stApp, p, label, span, div, button, input, select {
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
     }
 
-    html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #F1F5F9;
-    }
-
-    /* Atmospheric deep-space command background */
+    /* Airy enterprise canvas with subtle cool navy-blue radial tint */
     .stApp {
         background:
-            radial-gradient(circle at 12% 8%, rgba(45, 212, 191, 0.13), transparent 34%),
-            radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.12), transparent 36%),
-            radial-gradient(circle at 75% 88%, rgba(129, 140, 248, 0.10), transparent 35%),
-            linear-gradient(180deg, #050A14 0%, #070E1C 50%, #050912 100%);
+            radial-gradient(circle at 8% 4%, rgba(14, 165, 233, 0.08), transparent 34%),
+            radial-gradient(circle at 92% 6%, rgba(13, 148, 136, 0.07), transparent 32%),
+            linear-gradient(180deg, #F8FAFC 0%, #F1F5FA 100%);
+        color: #0F172A;
     }
 
-    /* Clean top header chrome */
+    /* Sleek translucent header bar */
     header[data-testid="stHeader"] {
-        background: rgba(5, 10, 20, 0.72) !important;
+        background: rgba(248, 250, 252, 0.80) !important;
         backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
     }
 
     .block-container {
-        padding-top: 1.4rem;
+        padding-top: 1.35rem;
         padding-bottom: 2.8rem;
         max-width: 1420px;
     }
 
-    /* Glassmorphic obsidian sidebar */
+    /* Deep slate navigation rail for crisp contrast & executive structure */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, rgba(7, 13, 27, 0.98) 0%, rgba(10, 18, 34, 0.98) 100%);
-        border-right: 1px solid rgba(45, 212, 191, 0.18);
-        box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
+        background: linear-gradient(180deg, #0B1526 0%, #102038 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 3px 0 22px rgba(15, 23, 42, 0.12);
+    }
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+        color: #E2E8F0 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavSectionHeader"] {
-        font-family: 'JetBrains Mono', monospace !important;
-        font-size: 0.66rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.14em !important;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.65rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.13em !important;
         text-transform: uppercase !important;
-        color: #64748B !important;
-        padding-top: 0.65rem !important;
+        color: #7C92B0 !important;
+        padding-top: 0.7rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
-        border-radius: 10px;
-        margin: 3px 8px;
-        padding: 0.5rem 0.75rem;
+        border-radius: 9px;
+        margin: 2px 8px;
+        padding: 0.48rem 0.72rem;
         border: 1px solid transparent;
-        transition: all 0.18s ease;
+        transition: all 0.16s ease;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover {
-        background: rgba(45, 212, 191, 0.10);
-        border-color: rgba(45, 212, 191, 0.25);
-        transform: translateX(2px);
+        background: rgba(56, 189, 248, 0.12);
+        border-color: rgba(56, 189, 248, 0.24);
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {
-        background: linear-gradient(90deg, rgba(45, 212, 191, 0.24) 0%, rgba(56, 189, 248, 0.10) 100%);
-        border: 1px solid rgba(45, 212, 191, 0.45);
-        box-shadow: 0 0 18px rgba(45, 212, 191, 0.14);
+        background: linear-gradient(90deg, rgba(2, 132, 199, 0.30) 0%, rgba(13, 148, 136, 0.18) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.45);
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         font-size: 0.89rem !important;
         color: #E2E8F0 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span {
-        color: #5EEAD4 !important;
+        color: #7DD3FC !important;
         font-weight: 700 !important;
     }
     section[data-testid="stSidebar"] .stMultiSelect span[data-baseweb="tag"] {
-        background: linear-gradient(135deg, #0D9488, #0284C7) !important;
+        background: #0284C7 !important;
         color: #FFFFFF !important;
         border: none !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
+    }
+    section[data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background-color: rgba(15, 23, 42, 0.62) !important;
+        border-color: rgba(148, 163, 184, 0.28) !important;
+        color: #F8FAFC !important;
     }
 
-    /* Sidebar brand mark */
+    /* Sidebar brand block */
     .sidebar-brand {
         padding: 0.55rem 0.7rem 1rem 0.7rem;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-        margin-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        margin-bottom: 0.7rem;
     }
     .sidebar-brand-row {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
+        gap: 0.6rem;
     }
     .brand-badge {
         width: 34px;
         height: 34px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #2DD4BF, #0284C7);
+        border-radius: 9px;
+        background: linear-gradient(135deg, #38BDF8 0%, #0D9488 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 800;
-        font-size: 0.9rem;
-        color: #04101B;
-        box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: #061325;
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
     }
     .sidebar-brand-title {
-        font-weight: 800;
-        font-size: 1.02rem;
+        font-weight: 700;
+        font-size: 1rem;
         color: #F8FAFC !important;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
     }
     .sidebar-brand-sub {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.63rem;
-        color: #38BDF8 !important;
-        letter-spacing: 0.1em;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.62rem;
+        color: #7DD3FC !important;
+        letter-spacing: 0.09em;
         margin-top: 2px;
     }
     .status-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.35);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.38);
         color: #6EE7B7 !important;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.64rem;
-        font-weight: 700;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.63rem;
+        font-weight: 600;
         padding: 3px 9px;
         border-radius: 999px;
-        margin-top: 0.6rem;
+        margin-top: 0.65rem;
     }
     .status-dot {
         width: 7px;
@@ -173,75 +182,61 @@ CUSTOM_CSS = """
 
     /* Bold typographic hierarchy */
     h1 {
-        font-weight: 800 !important;
-        letter-spacing: -0.03em !important;
-        color: #F8FAFC !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.025em !important;
+        color: #0F172A !important;
     }
     h2, h3 {
-        font-weight: 800 !important;
-        letter-spacing: -0.02em !important;
-        color: #F1F5F9 !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.015em !important;
+        color: #0F172A !important;
     }
 
-    /* Luminous aurora hero banner */
+    /* Executive light-navy gradient hero banner */
     .hero-banner {
         position: relative;
-        overflow: hidden;
         background:
-            radial-gradient(circle at 88% 20%, rgba(45, 212, 191, 0.28), transparent 40%),
-            radial-gradient(circle at 18% 120%, rgba(56, 189, 248, 0.20), transparent 45%),
-            linear-gradient(135deg, rgba(13, 21, 38, 0.96) 0%, rgba(15, 29, 53, 0.94) 55%, rgba(11, 56, 62, 0.92) 100%);
-        padding: 1.55rem 1.9rem;
-        border-radius: 16px;
-        border: 1px solid rgba(45, 212, 191, 0.32);
-        box-shadow:
-            0 16px 40px rgba(0, 0, 0, 0.42),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        margin-bottom: 1.35rem;
-    }
-    .hero-banner::after {
-        content: "";
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #2DD4BF, #38BDF8, #818CF8, transparent);
-        background-size: 200% 100%;
-        animation: shimmerBorder 6s ease infinite;
+            radial-gradient(circle at 92% 20%, rgba(56, 189, 248, 0.22), transparent 38%),
+            linear-gradient(125deg, #0F1F38 0%, #163256 60%, #0F5E6B 100%);
+        color: #FFFFFF;
+        padding: 1.5rem 1.85rem;
+        border-radius: 14px;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.11);
+        margin-bottom: 1.3rem;
     }
     .hero-eyebrow {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'IBM Plex Mono', monospace !important;
         font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
+        font-weight: 600;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: #5EEAD4;
-        margin-bottom: 0.4rem;
+        color: #7DD3FC;
+        margin-bottom: 0.35rem;
     }
     .hero-banner h1 {
-        background: linear-gradient(90deg, #FFFFFF 0%, #BAE6FD 55%, #5EEAD4 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin: 0 0 0.35rem 0;
-        font-size: 1.95rem;
-        font-weight: 800 !important;
+        color: #FFFFFF !important;
+        margin: 0 0 0.3rem 0;
+        font-size: 1.82rem;
+        font-weight: 700 !important;
     }
     .hero-banner p {
-        color: #CBD5E1;
+        color: #DBEAFE;
         margin: 0;
-        font-size: 0.94rem;
-        max-width: 900px;
+        font-size: 0.93rem;
+        max-width: 920px;
     }
 
-    /* Glassmorphic telemetry KPI cards */
+    /* Crisp elevated KPI cards */
     .kpi-card {
         position: relative;
-        background: linear-gradient(160deg, rgba(15, 25, 46, 0.88) 0%, rgba(10, 17, 32, 0.92) 100%);
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-        backdrop-filter: blur(10px);
-        transition: all 0.2s ease;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(30, 58, 95, 0.11);
+        border-radius: 12px;
+        padding: 1.05rem 1.2rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+        backdrop-filter: blur(8px);
+        transition: all 0.18s ease;
         height: 100%;
         overflow: hidden;
     }
@@ -250,118 +245,112 @@ CUSTOM_CSS = """
         position: absolute;
         top: 0; left: 0; right: 0;
         height: 3px;
-        background: var(--accent, linear-gradient(90deg, #2DD4BF, #38BDF8));
+        background: var(--accent, linear-gradient(90deg, #0284C7, #0D9488));
     }
     .kpi-card:hover {
         transform: translateY(-2px);
-        border-color: rgba(45, 212, 191, 0.45);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 20px rgba(45, 212, 191, 0.12);
+        border-color: rgba(2, 132, 199, 0.35);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
     }
     .kpi-label {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'IBM Plex Mono', monospace !important;
         font-size: 0.68rem;
-        font-weight: 700;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.09em;
-        color: #94A3B8;
-        margin-bottom: 0.45rem;
+        letter-spacing: 0.07em;
+        color: #475569;
+        margin-bottom: 0.42rem;
     }
     .kpi-value {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 1.72rem;
-        font-weight: 800;
-        color: #F8FAFC;
-        line-height: 1.12;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.15;
         letter-spacing: -0.02em;
     }
     .kpi-sub {
-        font-size: 0.78rem;
-        color: #94A3B8;
-        margin-top: 0.35rem;
+        font-size: 0.79rem;
+        color: #64748B;
+        margin-top: 0.3rem;
     }
 
     /* Callout note */
     .note-box {
-        background: linear-gradient(90deg, rgba(13, 148, 136, 0.14), rgba(2, 132, 199, 0.08));
-        border: 1px solid rgba(45, 212, 191, 0.30);
-        border-left: 4px solid #2DD4BF;
+        background: rgba(236, 244, 253, 0.85);
+        border: 1px solid rgba(2, 132, 199, 0.22);
+        border-left: 4px solid #0284C7;
         padding: 0.85rem 1.1rem;
-        border-radius: 10px;
+        border-radius: 9px;
         font-size: 0.87rem;
-        color: #CCFBF1;
+        color: #1E3A5F;
         margin: 0.85rem 0;
     }
 
-    /* Elevated dark chart frames */
+    /* Soft translucent light gray / light navy chart container */
     div[data-testid="stPlotlyChart"] {
-        background: linear-gradient(180deg, rgba(13, 21, 38, 0.90) 0%, rgba(10, 16, 30, 0.94) 100%);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 14px;
-        padding: 0.55rem 0.65rem 0.3rem 0.65rem;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
-        transition: border-color 0.2s ease;
+        background: rgba(241, 245, 252, 0.72);
+        border: 1px solid rgba(30, 58, 95, 0.12);
+        border-radius: 13px;
+        padding: 0.55rem 0.65rem 0.45rem 0.65rem;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+        backdrop-filter: blur(6px);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     div[data-testid="stPlotlyChart"]:hover {
-        border-color: rgba(45, 212, 191, 0.35);
+        border-color: rgba(2, 132, 199, 0.30);
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.075);
     }
 
-    /* Styled dataframes */
+    /* Clean dataframe frame */
     div[data-testid="stDataFrame"] {
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        border-radius: 12px;
+        border: 1px solid rgba(30, 58, 95, 0.12);
+        border-radius: 11px;
         overflow: hidden;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
     }
 
-    /* Premium buttons & downloads */
+    /* Primary & download buttons */
     .stDownloadButton > button,
     .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%) !important;
+        background: linear-gradient(135deg, #0F1F38 0%, #0284C7 100%) !important;
         color: #FFFFFF !important;
-        border: 1px solid rgba(94, 234, 212, 0.35) !important;
-        border-radius: 9px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.01em !important;
-        box-shadow: 0 4px 16px rgba(13, 148, 136, 0.28) !important;
-        transition: all 0.18s ease !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22) !important;
+        transition: all 0.16s ease !important;
     }
     .stDownloadButton > button:hover,
     .stButton > button[kind="primary"]:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 22px rgba(45, 212, 191, 0.42) !important;
-    }
-
-    /* Polished selects & controls */
-    [data-baseweb="select"] > div {
-        background-color: rgba(13, 21, 38, 0.88) !important;
-        border-color: rgba(148, 163, 184, 0.25) !important;
-        border-radius: 9px !important;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32) !important;
     }
 
     /* Footer */
     .app-footer {
-        margin-top: 2.5rem;
-        padding: 0.95rem 0.2rem 0 0.2rem;
-        border-top: 1px solid rgba(148, 163, 184, 0.16);
-        color: #94A3B8;
-        font-size: 0.78rem;
+        margin-top: 2.4rem;
+        padding: 0.9rem 0.2rem 0 0.2rem;
+        border-top: 1px solid rgba(30, 58, 95, 0.12);
+        color: #475569;
+        font-size: 0.79rem;
         display: flex;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.5rem;
     }
     .app-footer strong {
-        color: #5EEAD4;
+        color: #0F1F38;
     }
 </style>
 """
 
 ACCENTS = {
-    "teal": "linear-gradient(90deg, #2DD4BF, #38BDF8)",
-    "coral": "linear-gradient(90deg, #FB7185, #F97316)",
-    "amber": "linear-gradient(90deg, #FBBF24, #F97316)",
-    "emerald": "linear-gradient(90deg, #34D399, #2DD4BF)",
-    "indigo": "linear-gradient(90deg, #818CF8, #38BDF8)",
+    "teal": "linear-gradient(90deg, #0D9488, #0284C7)",
+    "coral": "linear-gradient(90deg, #DC2626, #F97316)",
+    "amber": "linear-gradient(90deg, #D97706, #F59E0B)",
+    "emerald": "linear-gradient(90deg, #059669, #10B981)",
+    "indigo": "linear-gradient(90deg, #4F46E5, #0284C7)",
 }
 
 
@@ -414,40 +403,62 @@ def render_kpi(label: str, value: str, subtitle: str = "", accent: str = "teal")
     )
 
 
-def apply_plotly_theme(fig: go.Figure, height: int = 410, title: str | None = None) -> go.Figure:
+def apply_plotly_theme(fig: go.Figure, height: int = 420, title: str | None = None) -> go.Figure:
+    """Apply soft light-gray/navy translucent chart styling with collision-free legends below."""
     layout_kwargs: dict = dict(
-        template="plotly_dark",
+        template="plotly_white",
         height=height,
-        margin=dict(l=24, r=20, t=58 if title else 34, b=28),
-        font=dict(family="Inter, sans-serif", color="#E2E8F0", size=12),
+        # Generous top padding for bold title & generous bottom padding for centered legend
+        margin=dict(l=46, r=24, t=64 if title else 34, b=82),
+        font=dict(family="IBM Plex Sans, -apple-system, sans-serif", color=PALETTE["navy"], size=12),
+        # Legend placed cleanly BELOW the plot area so it NEVER overlaps the chart title
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-            font=dict(color="#CBD5E1", size=11),
-            bgcolor="rgba(0,0,0,0)",
+            yanchor="top",
+            y=-0.20,
+            xanchor="center",
+            x=0.5,
+            bgcolor="rgba(255, 255, 255, 0.72)",
+            bordercolor="rgba(30, 58, 95, 0.14)",
+            borderwidth=1,
+            font=dict(family="IBM Plex Sans, sans-serif", size=11, color="#1E293B"),
+            tracegroupgap=8,
+            title_text="",
         ),
         hovermode="closest",
         hoverlabel=dict(
-            bgcolor="#0F172A",
-            bordercolor="#2DD4BF",
-            font=dict(family="Inter, sans-serif", color="#F8FAFC", size=12),
+            bgcolor="#0F1F38",
+            bordercolor="#38BDF8",
+            font=dict(family="IBM Plex Sans, sans-serif", color="#F8FAFC", size=12),
         ),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15, 23, 42, 0.42)",
+        paper_bgcolor=PALETTE["chart_paper"],
+        plot_bgcolor=PALETTE["chart_plot"],
     )
     if title:
         layout_kwargs["title"] = dict(
             text=f"<b>{title}</b>",
             x=0.01,
+            y=0.96,
             xanchor="left",
-            font=dict(family="Inter, sans-serif", size=15.5, color="#F8FAFC"),
+            yanchor="top",
+            pad=dict(b=12),
+            font=dict(family="IBM Plex Sans, sans-serif", size=15.5, color="#0F172A"),
         )
     fig.update_layout(**layout_kwargs)
-    fig.update_xaxes(showgrid=True, gridcolor=PALETTE["grid"], zerolinecolor="rgba(148,163,184,0.28)")
-    fig.update_yaxes(showgrid=True, gridcolor=PALETTE["grid"], zerolinecolor="rgba(148,163,184,0.28)")
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor=PALETTE["grid"],
+        linecolor="rgba(30, 58, 95, 0.18)",
+        zerolinecolor="rgba(30, 58, 95, 0.25)",
+        title_font=dict(weight=600, color="#1E3A5F"),
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor=PALETTE["grid"],
+        linecolor="rgba(30, 58, 95, 0.18)",
+        zerolinecolor="rgba(30, 58, 95, 0.25)",
+        title_font=dict(weight=600, color="#1E3A5F"),
+    )
     return fig
 
 

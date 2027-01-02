@@ -126,7 +126,8 @@ with right:
             labels={"year": "Year", "length_days": "Longest Heatwave (days)", "city_name": "City"},
         )
         fig_yr.update_traces(textposition="outside")
-        apply_plotly_theme(fig_yr, height=390, title="Longest Heatwave per Year Across All Selected Cities")
+        apply_plotly_theme(fig_yr, height=430, title="Longest Heatwave per Year Across All Selected Cities")
+        fig_yr.update_layout(margin=dict(l=46, r=24, t=64, b=108), legend=dict(y=-0.26))
         st.plotly_chart(fig_yr, width="stretch")
 
         top_counts = yearly_longest["city_name"].value_counts().reset_index()
